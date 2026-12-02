@@ -6,3 +6,4 @@ Budget: 1 hour. Scope: section 3 (Watcher) and 4 (Store), the section 6 decision
 | --- | --- | --- | --- |
 | Scaffold (package.json, gitignore) | 13:10 | 13:11 | |
 | Section 3: Watcher + shared Emitter + tests | 13:11 | 13:25 |  |
+| Section 4: Store + persistence + tests | 13:25 | 13:52 | |
