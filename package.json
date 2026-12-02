@@ -1,0 +1,17 @@
+{
+  "name": "boof-watcher-store",
+  "version": "1.0.0",
+  "private": true,
+  "author": {
+    "name": "Ameer Mousavi",
+    "email": "me@ameer.ir"
+  },
+  "type": "module",
+  "description": "A Event-Driven Watcher and Store in plain JavaScript",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
