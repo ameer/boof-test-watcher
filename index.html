@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watcher &amp; Store in plain js</title>
+  <style>
+    body {
+      font: 16px/1.5 system-ui, sans-serif;
+      max-width: 32rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    li {
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+      margin: .25rem 0;
+    }
+
+    li span {
+      flex: 1;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Watcher &amp; Store in plain js</h1>
+  <p>
+    The app (section 5) is out of scope. This page only shows that core
+    runs in a browser with real <code>localStorage</code>: change counts, then refresh.
+  </p>
+  <ul id="items"></ul>
+  <p>Total: <strong id="total">0</strong> · <button id="clear">Reset</button></p>
+
+  <script type="module">
+    import { Watcher } from './src/watcher.js';
+    import { Store } from './src/store.js';
+    import { createSaveScheduler } from './src/save-scheduler.js';
+
+    const menu = [[1, 'Espersso', 85000], [2, 'Late', 120000], [3, 'Masala Tea', 95000]];
+    const fmt = (n) => n.toLocaleString('en-US');
+
+    const store = new Store('test-cart', {
+      serialize: (w, id) => (w.get('count') > 0 ? { id, count: w.get('count') } : null),
+      deserialize: (r, s) => s.get(r.id)?.set('count', r.count),
+    });
+    const totals = new Watcher({ total: 0 }, {
+      total: (e) => { document.getElementById('total').textContent = fmt(e.now); },
+    });
+    const recompute = () => totals.set('total', store.sum((w) => w.get('count') * w.get('price')));
+    const requestSave = createSaveScheduler(store);
+
+    const list = document.getElementById('items');
+    for (const [id, title, price] of menu) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${title} (${fmt(price)})</span><button>−</button><output>0</output><button>+</button>`;
+      const [minus, out, plus] = li.querySelectorAll('button, output');
+      const item = new Watcher({ count: 0, price }, {
+        count: (e) => { out.textContent = e.now; recompute(); requestSave(); },
+      });
+      minus.onclick = () => item.set('count', Math.max(0, item.get('count') - 1));
+      plus.onclick = () => item.set('count', item.get('count') + 1);
+      list.append(li);
+      store.add(id, item);
+    }
+
+    document.getElementById('clear').onclick = () => store.forEach((w) => w.set('count', 0));
+    store.load();
+  </script>
+</body>
+
+</html>
